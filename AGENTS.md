@@ -15,6 +15,7 @@ The goal is to demonstrate measurement, diagnosis, targeted optimization, testin
 - `docs/` contains the practical User Guide, focused measurement documentation, the TypeDoc overview, and manual result templates.
 - `site/` is generated output for GitHub Pages and must not be edited by hand.
 - `.github/workflows/ci.yml` builds, tests, generates docs/coverage, assembles Pages, runs Playwright, and deploys only from the default branch.
+- `.github/workflows/codeql.yml` scans JavaScript and TypeScript independently of the build.
 
 ## Coding Standards
 
@@ -62,6 +63,7 @@ Playwright policy:
 - Run against the Pages-like artifact under `/frontend-performance-lab/`.
 - Use the deterministic `?rows=` E2E override when browser smoke tests need bounded runtime; normal production pages must still default to 20,000 rows.
 - Prefer user-visible behavior and benchmark flows.
+- Keep axe scans in the Chromium suite on bounded data. Preserve keyboard and responsive checks alongside the automated rules.
 - Avoid brittle pixel/layout assertions and implementation details.
 - Keep `playwright-report/`, `test-results/`, and `blob-report/` out of git.
 - Do not publish Playwright reports to GitHub Pages unless explicitly requested and clearly useful.
@@ -89,7 +91,9 @@ Run unit tests during normal code changes. Run Playwright when changing app flow
 
 - Node.js target is `>=24.15.0 <25` locally and `24.x` in CI.
 - Use npm and `npm ci`.
-- Keep GitHub Actions pins on current stable major versions.
+- Pin actions referenced directly by workflows to verified full commit SHAs from stable upstream releases and include the release tag in a comment. Review and refresh the pins manually.
+- Keep verification read-only and disable checkout credential persistence. Reserve Pages write and OIDC permissions for the default-branch deploy job.
+- Keep CodeQL in no-build mode with push and pull request triggers for the default branch and manual dispatch. Use one CodeQL setup and keep the workflow unscheduled.
 - GitHub Pages artifact is assembled under `site/`.
 - Expected Pages structure:
   - `/slow/`

@@ -79,7 +79,9 @@ Manual result placeholders remain empty until measurements are collected in a re
 
 GitHub Actions uses Node.js 24.x and `npm ci`, then runs typecheck, lint, unit/component tests, coverage, production builds, TypeDoc generation, Pages assembly, and Playwright Chromium E2E tests.
 
-The Pages artifact contains the two apps, User Guide, focused documentation, benchmark protocol, coverage, and TypeDoc. Deployment runs only from the repository default branch.
+Playwright checks keyboard flows, runs axe against both dashboard themes, and verifies generated documentation links and the coverage badge data. The Pages artifact contains both apps, the guides, coverage, and TypeDoc. Only the default-branch deploy job has Pages write and OIDC permissions.
+
+CodeQL scans JavaScript and TypeScript on pushes and pull requests to `main` and on manual dispatch. It runs independently of the build and reports findings in [Code scanning](https://github.com/DanieleMasone/frontend-performance-lab/security/code-scanning).
 
 ## License
 
