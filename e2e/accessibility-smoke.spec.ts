@@ -37,6 +37,7 @@ for (const section of ["slow", "optimized"]) {
 
     test("keyboard bypass links reach controls and benchmark actions", async ({ page }) => {
       await openSection(page, section);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: "Skip to dashboard controls" })).toBeFocused();
       await page.keyboard.press("Enter");

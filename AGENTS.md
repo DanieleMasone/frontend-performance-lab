@@ -15,7 +15,7 @@ The goal is to demonstrate measurement, diagnosis, targeted optimization, testin
 - `docs/` contains the practical User Guide, focused measurement documentation, the TypeDoc overview, and manual result templates.
 - `site/` is generated output for GitHub Pages and must not be edited by hand.
 - `.github/workflows/ci.yml` builds, tests, generates docs/coverage, assembles Pages, runs Playwright, and deploys only from the default branch.
-- `.github/workflows/codeql.yml` scans JavaScript and TypeScript independently of the build.
+- `.github/workflows/codeql.yml` runs separate CodeQL analyses for JavaScript/TypeScript source and GitHub Actions workflow files.
 
 ## Coding Standards
 
@@ -132,19 +132,11 @@ Run unit tests during normal code changes. Run Playwright when changing app flow
 
 ```bash
 npm ci
-npm run typecheck
-npm run lint
-npm run test
-npm run coverage
-npm run build
-npm run docs
-npm run pages:build
 npx playwright install chromium
-npm run e2e
 npm run verify
 ```
 
-For smaller changes, run the relevant subset first, then the full gate when the change touches shared utilities, app behavior, docs assembly, CI, or E2E.
+CI and `npm run verify` run Vitest once with coverage. For smaller changes, use the relevant checks from the [User Guide](docs/user-guide.md#testing-strategy). Run the full gate when the change touches shared utilities, app behavior, docs assembly, CI, or E2E.
 
 ## Expected Output Structure
 

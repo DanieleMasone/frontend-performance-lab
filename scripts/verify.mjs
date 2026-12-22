@@ -4,7 +4,6 @@ const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 const steps = [
   "typecheck",
   "lint",
-  "test",
   "coverage",
   "build",
   "docs",

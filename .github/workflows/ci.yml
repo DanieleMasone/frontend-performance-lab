@@ -39,10 +39,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Test
-        run: npm run test
-
-      - name: Coverage
+      - name: Unit and component tests with coverage
         run: npm run coverage
 
       - name: Build apps
