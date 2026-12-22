@@ -20,7 +20,7 @@ describe("slow app", () => {
 
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(window.localStorage.getItem("frontend-performance-lab-theme")).toBe("dark");
-    expect(screen.getByRole("button", { name: /light mode/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Dark mode" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("updates search input and keeps enterprise rows available", () => {

@@ -1,81 +1,57 @@
-import type { PortfolioRow } from "../../../benchmark/src/data";
+import type { PortfolioRow, SortDirection, SortKey } from "../../../benchmark/src/data";
 import { formatCurrency, formatPercent } from "../../../benchmark/src/data";
+import {
+  ACCOUNT_COLUMNS, AccountDetails, AccountTableHeading, HealthBadge, accountColumnSort
+} from "../../../benchmark/src/components/AccountTable";
 
 interface SlowDataTableProps {
   rows: readonly PortfolioRow[];
   selectedRowIds: readonly string[];
   onRowToggle: (id: string) => void;
+  sortKey?: SortKey;
+  sortDirection?: SortDirection;
 }
 
-function HealthBadge({ health }: { health: PortfolioRow["health"] }) {
-  return <span className={`health-badge health-${health.toLowerCase()}`}>{health}</span>;
-}
-
-export function SlowDataTable({ rows, selectedRowIds, onRowToggle }: SlowDataTableProps) {
+export function SlowDataTable({ rows, selectedRowIds, onRowToggle, sortKey, sortDirection }: SlowDataTableProps) {
   return (
-    <section className="panel table-panel" aria-labelledby="slow-table-title">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Full DOM table</p>
-          <h2 id="slow-table-title">Account portfolio</h2>
-        </div>
-        <span className="table-count">{rows.length.toLocaleString()} rows</span>
-      </div>
-      <div className="table-scroll" data-table-scroll="slow" tabIndex={0} aria-label="Scrollable full account table">
-        <table>
+    <section className="panel table-panel" aria-labelledby="portfolio-title">
+      <AccountTableHeading variant="slow" count={rows.length} />
+      <div className="table-scroll" data-table-scroll="slow" tabIndex={0} role="region" aria-label="Scrollable full account table">
+        <table aria-labelledby="portfolio-title">
           <thead>
             <tr>
-              <th scope="col">Account</th>
-              <th scope="col">Owner</th>
-              <th scope="col">Region</th>
-              <th scope="col">Tier</th>
-              <th scope="col">Health</th>
-              <th scope="col">ARR</th>
-              <th scope="col">Conversion</th>
-              <th scope="col">Latency</th>
-              <th scope="col">Risk</th>
+              {ACCOUNT_COLUMNS.map((column) => (
+                <th scope="col" key={column.label} aria-sort={accountColumnSort(column.sortKey, sortKey, sortDirection)}>
+                  {column.label}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.id}
-                data-testid="slow-row"
-                aria-selected={selectedRowIds.includes(row.id)}
-                onClick={() => onRowToggle(row.id)}
-              >
-                <td>
-                  <span className="account-cell">
-                    <img src={row.logoUrl} alt="" loading="eager" decoding="sync" />
-                    <span>
-                      <button
-                        type="button"
-                        className="row-select"
-                        aria-label={`Select ${row.accountName}`}
-                        aria-pressed={selectedRowIds.includes(row.id)}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onRowToggle(row.id);
-                        }}
-                      >
-                        {row.accountName}
-                      </button>
-                      <small>{row.id}</small>
-                    </span>
-                  </span>
-                </td>
-                <td>{row.owner}</td>
-                <td>{row.region}</td>
-                <td>{row.tier}</td>
-                <td>
-                  <HealthBadge health={row.health} />
-                </td>
-                <td>{formatCurrency(row.annualContractValue)}</td>
-                <td>{formatPercent(row.conversionRate)}</td>
-                <td>{row.latencyMs} ms</td>
-                <td>{row.riskScore}</td>
-              </tr>
-            ))}
+            {rows.map((row) => {
+              const selected = selectedRowIds.includes(row.id);
+
+              return (
+                <tr
+                  key={row.id}
+                  data-testid="slow-row"
+                  data-selected={selected}
+                  onClick={() => onRowToggle(row.id)}
+                >
+                  <th scope="row">
+                    <AccountDetails row={row} selected={selected} onToggle={onRowToggle} loading="eager" decoding="sync" />
+                  </th>
+                  <td>{row.owner}</td>
+                  <td>{row.region}</td>
+                  <td>{row.tier}</td>
+                  <td><HealthBadge health={row.health} /></td>
+                  <td>{formatCurrency(row.annualContractValue)}</td>
+                  <td>{formatPercent(row.conversionRate)}</td>
+                  <td>{row.latencyMs} ms</td>
+                  <td>{row.riskScore}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

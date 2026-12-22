@@ -35,7 +35,7 @@ export function ControlPanel({
   const describedBy = appliedQuery === undefined ? undefined : "applied-query";
 
   return (
-    <section className="panel controls-panel" aria-label="Dashboard controls">
+    <section id="dashboard-controls" tabIndex={-1} className="panel controls-panel" aria-label="Dashboard controls">
       <label className="field">
         <span>Search</span>
         <input
@@ -94,7 +94,7 @@ export function ControlPanel({
       </label>
 
       <button className="toggle-button" type="button" aria-pressed={theme === "dark"} onClick={onThemeToggle}>
-        {theme === "dark" ? "Light mode" : "Dark mode"}
+        Dark mode
       </button>
 
       {appliedQuery === undefined ? null : (

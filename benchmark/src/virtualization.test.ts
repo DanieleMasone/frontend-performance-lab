@@ -51,3 +51,32 @@ describe("virtualization math", () => {
     expect(topWindow.visibleCount).toBe(4);
   });
 });
+
+it("clamps stale offsets after the filtered dataset shrinks", () => {
+  expect(calculateVirtualWindow({
+    itemCount: 40,
+    rowHeight: 50,
+    viewportHeight: 275,
+    scrollTop: 50_000,
+    overscan: 2
+  })).toEqual({
+    startIndex: 32,
+    endIndex: 40,
+    offsetTop: 1_600,
+    totalHeight: 2_000,
+    visibleCount: 8
+  });
+});
+
+it("includes partially visible rows at both edges without overscan", () => {
+  const window = calculateVirtualWindow({
+    itemCount: 40,
+    rowHeight: 50,
+    viewportHeight: 250,
+    scrollTop: 25,
+    overscan: 0
+  });
+
+  expect(window.startIndex).toBe(0);
+  expect(window.endIndex).toBe(6);
+});

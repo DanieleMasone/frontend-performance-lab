@@ -8,12 +8,12 @@ for (const section of ["slow", "optimized"]) {
 
       await page.getByRole("button", { name: /dark mode/i }).click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-      await expect(page.getByRole("button", { name: /light mode/i })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByRole("button", { name: /dark mode/i })).toHaveAttribute("aria-pressed", "true");
 
       await page.reload();
 
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-      await expect(page.getByRole("button", { name: /light mode/i })).toBeVisible();
+      await expect(page.getByRole("button", { name: /dark mode/i })).toHaveAttribute("aria-pressed", "true");
     });
   });
 }

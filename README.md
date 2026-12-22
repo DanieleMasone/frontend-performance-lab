@@ -59,7 +59,7 @@ npm run verify
 npm run pages:serve
 ```
 
-See the [User Guide](docs/user-guide.md) for the review path, benchmark workflow, testing commands, documentation map, and troubleshooting.
+See the [User Guide](docs/user-guide.md) for the review path, benchmark workflow, testing, and troubleshooting. The guide also covers the [WCAG 2.2 AA accessibility checks](docs/user-guide.md#accessibility-checks).
 
 ## Documentation
 

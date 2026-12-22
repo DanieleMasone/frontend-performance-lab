@@ -1,49 +1,37 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { openSection } from "./support";
 
-const mobileViewport = { width: 390, height: 844 };
+const pages = [
+  ["", "Frontend Performance Lab"],
+  ["docs", "Documentation"],
+  ["docs/user-guide", "User Guide"],
+  ["docs/metrics", "Metrics"],
+  ["docs/profiling-notes", "Profiling Notes"],
+  ["docs/browser-trace-export", "Browser Trace Export"],
+  ["docs/results-before-after", "Results Before and After"],
+  ["benchmark", "Benchmark Protocol"],
+  ["slow", "Slow implementation"],
+  ["optimized", "Optimized implementation"]
+];
 
-async function expectNoDocumentOverflow(page: Page) {
-  const metrics = await page.evaluate(() => ({
-    viewportWidth: window.innerWidth,
-    documentWidth: document.documentElement.scrollWidth
-  }));
+test.use({ viewport: { width: 320, height: 844 } });
 
-  expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
-}
+test("first-party pages reflow at 320 pixels with wide content contained", async ({ page }) => {
+  for (const [section, heading] of pages) {
+    await openSection(page, section, "120");
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    if (section === "slow" || section === "optimized") {
+      await page.getByRole("button", { name: "Show chart" }).click();
+      await expect(page.getByRole("heading", { name: "Revenue concentration" })).toBeVisible();
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, section || "landing").toBeLessThanOrEqual(1);
+  }
+  await expect(page.getByRole("region", { name: "Scrollable virtual account table" })).toBeVisible();
+});
 
-test.describe("responsive smoke", () => {
-  test.use({ viewport: mobileViewport });
-
-  test("published pages avoid global horizontal overflow on mobile", async ({ page }) => {
-    await openSection(page);
-    await expect(page.getByRole("heading", { name: "Frontend Performance Lab" })).toBeVisible();
-    await expectNoDocumentOverflow(page);
-
-    await openSection(page, "docs");
-    await expect(page.getByRole("heading", { name: "Documentation" })).toBeVisible();
-    await expectNoDocumentOverflow(page);
-
-    await openSection(page, "docs/user-guide");
-    await expect(page.getByRole("heading", { name: "User Guide", exact: true })).toBeVisible();
-    await expectNoDocumentOverflow(page);
-
-    await openSection(page, "benchmark");
-    await expect(page.getByRole("heading", { name: "Benchmark Protocol" })).toBeVisible();
-    await expectNoDocumentOverflow(page);
-
-    await openSection(page, "typedoc");
-    await expect(page.getByRole("heading", { name: "frontend-performance-lab" })).toBeVisible();
-    await expectNoDocumentOverflow(page);
-
-    await openSection(page, "slow");
-    await expect(page.getByRole("heading", { name: /slow implementation/i })).toBeVisible();
-    await expect(page.getByLabel("Scrollable full account table")).toBeVisible();
-    await expectNoDocumentOverflow(page);
-
-    await openSection(page, "optimized");
-    await expect(page.getByRole("heading", { name: /optimized implementation/i })).toBeVisible();
-    await expect(page.getByRole("table", { name: /account portfolio/i })).toBeVisible();
-    await expectNoDocumentOverflow(page);
-  });
+test("generated TypeDoc entry page reflows on mobile", async ({ page }) => {
+  await openSection(page, "typedoc");
+  await expect(page.getByRole("heading", { name: "frontend-performance-lab", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
 });

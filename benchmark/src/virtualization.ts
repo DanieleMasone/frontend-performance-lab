@@ -31,16 +31,17 @@ export function calculateVirtualWindow({
     };
   }
 
-  const visibleRows = Math.ceil(viewportHeight / rowHeight);
-  const firstVisible = Math.floor(Math.max(0, scrollTop) / rowHeight);
-  const startIndex = Math.max(0, firstVisible - overscan);
-  const endIndex = Math.min(itemCount, firstVisible + visibleRows + overscan);
+  const totalHeight = itemCount * rowHeight;
+  const offset = Math.min(Math.max(0, scrollTop), Math.max(0, totalHeight - viewportHeight));
+  const buffer = Math.max(0, overscan);
+  const startIndex = Math.max(0, Math.floor(offset / rowHeight) - buffer);
+  const endIndex = Math.min(itemCount, Math.ceil((offset + viewportHeight) / rowHeight) + buffer);
 
   return {
     startIndex,
     endIndex,
     offsetTop: startIndex * rowHeight,
-    totalHeight: itemCount * rowHeight,
-    visibleCount: Math.max(0, endIndex - startIndex)
+    totalHeight,
+    visibleCount: endIndex - startIndex
   };
 }

@@ -9,17 +9,14 @@ import {
   summarizeProfilerSamples
 } from "../profiling";
 
-export interface BenchmarkPanelBaseProps {
+export interface BenchmarkPanelProps {
+  variant: "slow" | "optimized";
   samples: readonly ProfilerSample[];
   interactions: readonly InteractionMeasure[];
   rowCount: number;
   renderedRows: number;
   onRunScenario: (scenario: BenchmarkScenarioId) => void;
   onReset: () => void;
-}
-
-export interface BenchmarkPanelProps extends BenchmarkPanelBaseProps {
-  variant: "slow" | "optimized";
 }
 
 const panelCopy = {
@@ -89,14 +86,14 @@ export function BenchmarkPanel({
         </div>
       </dl>
 
-      <div className="interaction-readout" aria-live="polite">
+      <div className="interaction-readout">
         <span>Last interaction</span>
         <strong>
           {latestInteraction ? `${latestInteraction.label}: ${formatDuration(latestInteraction.duration)}` : "No interaction measured"}
         </strong>
       </div>
 
-      <div className="scenario-grid" aria-label="Benchmark scenarios">
+      <div className="scenario-grid">
         {BENCHMARK_SCENARIOS.map((scenario) => (
           <button key={scenario.id} type="button" onClick={() => onRunScenario(scenario.id)}>
             {scenario.label}

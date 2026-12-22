@@ -53,19 +53,23 @@ function splitTableRow(line) {
     .map((cell) => cell.trim());
 }
 
-function renderTable(lines) {
+function renderTable(lines, headingId) {
   const [headerLine, , ...bodyLines] = lines;
   const headers = splitTableRow(headerLine);
   const rows = bodyLines.map(splitTableRow);
 
-  return `<table>
+  const name = headingId ? `aria-labelledby="${headingId}"` : 'aria-label="Data table"';
+
+  return `<div class="table-overflow" role="region" tabindex="0" ${name}>
+<table>
   <thead><tr>${headers.map((header) => `<th scope="col">${renderInline(header)}</th>`).join("")}</tr></thead>
   <tbody>
     ${rows
       .map((row) => `<tr>${row.map((cell) => `<td>${renderInline(cell)}</td>`).join("")}</tr>`)
       .join("\n    ")}
   </tbody>
-</table>`;
+</table>
+</div>`;
 }
 
 function startsBlock(line, nextLine = "") {
@@ -82,6 +86,7 @@ function renderMarkdown(markdown) {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   const html = [];
   let index = 0;
+  let headingId;
 
   while (index < lines.length) {
     const line = lines[index];
@@ -111,7 +116,8 @@ function renderMarkdown(markdown) {
     if (heading) {
       const level = heading[1].length;
       const text = heading[2];
-      html.push(`<h${level} id="${slugify(text)}">${renderInline(text)}</h${level}>`);
+      headingId = slugify(text);
+      html.push(`<h${level} id="${headingId}">${renderInline(text)}</h${level}>`);
       index += 1;
       continue;
     }
@@ -122,7 +128,7 @@ function renderMarkdown(markdown) {
         tableLines.push(lines[index]);
         index += 1;
       }
-      html.push(renderTable(tableLines));
+      html.push(renderTable(tableLines, headingId));
       continue;
     }
 
@@ -130,11 +136,10 @@ function renderMarkdown(markdown) {
       const items = [];
       while (index < lines.length && /^[-*] /.test(lines[index])) {
         const item = lines[index].replace(/^[-*]\s+/, "");
-        const checkbox = /^\[[ xX]\]\s+/.exec(item);
-        const checked = /^\[[xX]\]/.test(item);
+        const checkbox = /^\[([ xX])\]\s+/.exec(item);
         items.push(
           checkbox
-            ? `<li><input type="checkbox" disabled${checked ? " checked" : ""}> ${renderInline(item.replace(/^\[[ xX]\]\s+/, ""))}</li>`
+            ? `<li><strong>${checkbox[1] === " " ? "Pending" : "Complete"}</strong> — ${renderInline(item.slice(checkbox[0].length))}</li>`
             : `<li>${renderInline(item)}</li>`
         );
         index += 1;
@@ -181,63 +186,35 @@ function removeLeadingTitle(markdown, title) {
   return lines.slice(start).join("\n");
 }
 
-function documentShell({ title, description, body, rootHref = "../" }) {
+function documentShell({ title, body, rootHref, description, landing = false }) {
+  const links = [
+    ["Home", ""],
+    ["User Guide", "docs/user-guide/"],
+    ["Documentation", "docs/"],
+    ["Benchmark", "benchmark/"],
+    ["TypeDoc", "typedoc/"],
+    ["Coverage", "coverage/"]
+  ];
+  const navigation = landing ? "" : `
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <nav class="site-nav" aria-label="Documentation">
+      ${links.map(([label, path]) => {
+        const current = title === label || (title === "Benchmark Protocol" && label === "Benchmark");
+        return `<a href="${rootHref}${path}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
+      }).join("\n      ")}
+    </nav>`;
+
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtml(title)} | Frontend Performance Lab</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #f6f7fb;
-        color: #172033;
-        --focus: #0b6f72;
-      }
-      *,
-      *::before,
-      *::after { box-sizing: border-box; }
-      body { margin: 0; }
-      main { width: min(960px, 100%); margin: 0 auto; padding: 44px 20px 64px; }
-      nav { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 28px; }
-      nav a { text-underline-offset: 4px; }
-      a { color: #0b6f72; font-weight: 700; }
-      a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-      h1 { margin: 0 0 10px; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1; }
-      h2 { margin-top: 36px; }
-      h3 { margin-top: 28px; }
-      p, li { line-height: 1.68; color: #4d5a73; }
-      table { display: block; width: 100%; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 20px 0; background: #fff; }
-      th, td { border: 1px solid #d7dce8; padding: 10px 12px; text-align: left; vertical-align: top; }
-      th { background: #eef2f7; color: #172033; }
-      pre { max-width: 100%; overflow: auto; border: 1px solid #d7dce8; border-radius: 8px; padding: 16px; background: #172033; color: #eef3ff; }
-      code { font-family: "SFMono-Regular", Consolas, monospace; }
-      .deck { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 24px; }
-      .deck a { display: block; min-height: 110px; border: 1px solid #d7dce8; border-radius: 8px; padding: 18px; background: #fff; color: inherit; text-decoration: none; }
-      .deck span { display: block; margin-top: 8px; color: #63708a; font-weight: 400; line-height: 1.5; }
-      .lead { max-width: 760px; color: #4d5a73; }
-      @media (prefers-color-scheme: dark) {
-        :root { background: #111827; color: #eef3ff; --focus: #79e0dc; }
-        p, li, .lead, .deck span { color: #bac5dc; }
-        a { color: #79e0dc; }
-        table, .deck a { background: #182235; }
-        th { background: #222d42; color: #eef3ff; }
-        th, td, pre, .deck a { border-color: #2d3a52; }
-      }
-    </style>
+    <title>${escapeHtml(title)}${landing ? "" : " | Frontend Performance Lab"}</title>
+    <link rel="stylesheet" href="${rootHref}site.css" />
   </head>
-  <body>
-    <main>
-      <nav aria-label="Documentation">
-        <a href="${rootHref}">Home</a>
-        <a href="${rootHref}docs/user-guide/">User Guide</a>
-        <a href="${rootHref}docs/">Documentation</a>
-        <a href="${rootHref}benchmark/">Benchmark</a>
-        <a href="${rootHref}typedoc/">TypeDoc</a>
-        <a href="${rootHref}coverage/">Coverage</a>
-      </nav>
+  <body${landing ? ' class="landing"' : ""}>
+    ${navigation}
+    <main id="main-content" tabindex="-1">
       <h1>${escapeHtml(title)}</h1>
       ${description ? `<p class="lead">${escapeHtml(description)}</p>` : ""}
       ${body}
@@ -282,6 +259,7 @@ function docsIndexPage() {
 
 async function main() {
   await mkdir(siteDir, { recursive: true });
+  await cp(join(root, "scripts", "pages.css"), join(siteDir, "site.css"));
   await rm(join(siteDir, "docs"), { recursive: true, force: true });
   await rm(join(siteDir, "benchmark"), { recursive: true, force: true });
   await mkdir(join(siteDir, "docs"), { recursive: true });
@@ -342,100 +320,12 @@ async function main() {
 
   await writeFile(
     join(siteDir, "index.html"),
-    `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Frontend Performance Lab</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #f6f7fb;
-        color: #172033;
-        --focus: #0b6f72;
-      }
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-      }
-      main {
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: 48px 20px;
-      }
-      h1 {
-        margin: 0 0 12px;
-        font-size: clamp(2rem, 4vw, 4rem);
-        line-height: 1;
-      }
-      p {
-        max-width: 760px;
-        color: #4d5a73;
-        line-height: 1.65;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 16px;
-        margin-top: 28px;
-      }
-      a {
-        display: block;
-        min-height: 120px;
-        padding: 20px;
-        border: 1px solid #d7dce8;
-        border-radius: 8px;
-        color: inherit;
-        text-decoration: none;
-        background: #fff;
-      }
-      a:hover {
-        border-color: #0b6f72;
-      }
-      a:focus-visible {
-        outline: 3px solid var(--focus);
-        outline-offset: 2px;
-      }
-      strong {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 1.1rem;
-      }
-      span {
-        color: #63708a;
-        line-height: 1.5;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          background: #111827;
-          color: #eef3ff;
-          --focus: #79e0dc;
-        }
-        p,
-        span {
-          color: #bac5dc;
-        }
-        a {
-          background: #182235;
-          border-color: #2d3a52;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>Frontend Performance Lab</h1>
-      <p>
-        A portfolio-grade React performance case study with intentionally slow and optimized implementations,
-        benchmark instrumentation, a practical User Guide, coverage, TypeDoc output, and reproducible measurement notes.
-      </p>
-      <section class="grid" aria-label="Site sections">
+    documentShell({
+      title: "Frontend Performance Lab",
+      rootHref: "./",
+      landing: true,
+      description: "A portfolio-grade React performance case study with intentionally slow and optimized implementations, benchmark instrumentation, a practical User Guide, coverage, TypeDoc output, and reproducible measurement notes.",
+      body: `<section class="deck" aria-label="Site sections">
         ${slowExists ? '<a href="./slow/"><strong>Slow App</strong><span>Baseline implementation with deliberate render, bundle, and list pressure.</span></a>' : ""}
         ${optimizedExists ? '<a href="./optimized/"><strong>Optimized App</strong><span>The same UI with targeted memoization, virtualization, lazy loading, and state locality.</span></a>' : ""}
         <a href="./docs/user-guide/"><strong>User Guide</strong><span>Practical setup, review, benchmark, testing, and troubleshooting workflow.</span></a>
@@ -443,11 +333,8 @@ async function main() {
         <a href="./docs/"><strong>Documentation</strong><span>Focused metrics, profiling, trace export, and result references.</span></a>
         ${coverageExists ? '<a href="./coverage/"><strong>Coverage</strong><span>HTML coverage generated by Vitest and the V8 provider.</span></a>' : ""}
         ${typedocExists ? '<a href="./typedoc/"><strong>TypeDoc</strong><span>Documentation for benchmark, profiling, data, and performance helper APIs.</span></a>' : ""}
-      </section>
-    </main>
-  </body>
-</html>
-`
+      </section>`
+    })
   );
 }
 

@@ -63,7 +63,7 @@ Playwright policy:
 - Run against the Pages-like artifact under `/frontend-performance-lab/`.
 - Use the deterministic `?rows=` E2E override when browser smoke tests need bounded runtime; normal production pages must still default to 20,000 rows.
 - Prefer user-visible behavior and benchmark flows.
-- Keep axe scans in the Chromium suite on bounded data. Preserve keyboard and responsive checks alongside the automated rules.
+- Keep WCAG 2.2 A/AA axe scans in the Chromium suite on bounded dashboard data and first-party Pages routes. Preserve keyboard, virtual-window focus and responsive checks alongside the automated rules.
 - Avoid brittle pixel/layout assertions and implementation details.
 - Keep `playwright-report/`, `test-results/`, and `blob-report/` out of git.
 - Do not publish Playwright reports to GitHub Pages unless explicitly requested and clearly useful.

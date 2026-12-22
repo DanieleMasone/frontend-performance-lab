@@ -8,11 +8,11 @@ import {
 } from "../../../benchmark/src/data";
 import type { FilterState } from "../../../benchmark/src/data";
 import type { ProfilerSample } from "../../../benchmark/src/profiling";
-import { BenchmarkPanel } from "./BenchmarkPanel";
-import { ControlPanel } from "./ControlPanel";
+import { BenchmarkPanel } from "../../../benchmark/src/components/BenchmarkPanel";
+import { ControlPanel } from "../../../benchmark/src/components/ControlPanel";
 import HeavyRevenueChart from "./HeavyRevenueChart";
-import { ImageGallery } from "./ImageGallery";
-import { KpiStrip } from "./KpiStrip";
+import { ImageGallery } from "../../../benchmark/src/components/ImageGallery";
+import { KpiStrip } from "../../../benchmark/src/components/KpiStrip";
 import { SlowDataTable } from "./SlowDataTable";
 
 const filters: FilterState = {
@@ -69,6 +69,7 @@ describe("slow app components", () => {
 
     render(
       <BenchmarkPanel
+        variant="slow"
         samples={samples}
         interactions={[
           {
@@ -105,7 +106,7 @@ describe("slow app components", () => {
 
     const renderedRows = screen.getAllByTestId("slow-row");
     expect(renderedRows).toHaveLength(3);
-    expect(renderedRows[0].getAttribute("aria-selected")).toBe("true");
+    expect(renderedRows[0].querySelector("button")?.getAttribute("aria-pressed")).toBe("true");
     expect(document.querySelector("tbody img")?.getAttribute("loading")).toBe("eager");
 
     await user.click(renderedRows[1]);
@@ -120,7 +121,7 @@ describe("slow app components", () => {
       <>
         <KpiStrip summary={calculateSummary(rows)} />
         <HeavyRevenueChart rows={rows} />
-        <ImageGallery images={images} />
+        <ImageGallery images={images} titleId="gallery-title" eyebrow="Eager assets" loading="eager" decoding="sync" />
       </>
     );
 

@@ -8,13 +8,14 @@
   --surface: #ffffff;
   --surface-muted: #eef2f7;
   --border: #d9dfeb;
+  --control-border: #6b7891;
   --text: #172033;
   --muted: #606c82;
   --accent: #0f8b8d;
   --accent-strong: #0b6f72;
   --on-accent: #ffffff;
-  --warning: #8a4b00;
-  --danger: #b42332;
+  --warning: #764000;
+  --danger: #a41d2d;
   --success: #006b55;
   --shadow: 0 18px 45px rgba(30, 42, 62, 0.08);
   --space-3: 12px;
@@ -35,13 +36,14 @@
   --surface: #182235;
   --surface-muted: #222d42;
   --border: #31405b;
+  --control-border: #8695af;
   --text: #eaf0fb;
   --muted: #aab6cf;
   --accent: #31c4bf;
   --accent-strong: #79e0dc;
   --on-accent: #111827;
   --warning: #ffbd4a;
-  --danger: #ff6b7a;
+  --danger: #ff94a0;
   --success: #39d6aa;
   --shadow: 0 18px 45px rgba(0, 0, 0, 0.26);
 }
@@ -51,7 +53,6 @@
 }
 
 body {
-  min-width: 320px;
   margin: 0;
   background: var(--surface-muted);
   color: var(--text);
@@ -65,9 +66,9 @@ select {
 
 button {
   min-height: 40px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-md);
-  padding: 0 14px;
+  padding: 5px 14px;
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
@@ -77,17 +78,7 @@ button:hover {
   border-color: var(--accent);
 }
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  border-color: var(--accent-strong);
-  outline: var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.table-scroll:focus-visible,
-.virtual-scroll:focus-visible,
-.benchmark-panel:focus-visible {
+:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
@@ -111,6 +102,7 @@ select:focus-visible {
   font-size: clamp(2rem, 5vw, 3.8rem);
   line-height: 1;
   letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
 .eyebrow {
@@ -154,7 +146,8 @@ select:focus-visible {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
   padding: 18px 18px 0;
 }
 
@@ -188,11 +181,16 @@ input,
 select {
   width: 100%;
   min-height: 40px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-md);
   padding: 0 12px;
   background: var(--surface-muted);
   color: var(--text);
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 .toggle-button {
@@ -202,15 +200,21 @@ select {
   font-weight: 800;
 }
 
+.toggle-button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 380px);
   gap: var(--space-4);
   align-items: start;
 }
 
 .main-column {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
 }
@@ -250,12 +254,6 @@ select {
   gap: 10px;
 }
 
-.chart-panel,
-.gallery-panel,
-.table-panel {
-  overflow: hidden;
-}
-
 .bar-chart {
   display: grid;
   gap: 14px;
@@ -288,7 +286,7 @@ select {
 
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
   gap: 12px;
   padding: 18px;
 }
@@ -317,19 +315,20 @@ figcaption {
 
 .table-scroll {
   max-height: 620px;
+  scroll-padding: 3rem 6px 6px;
   overflow: auto;
   margin-top: 14px;
   border-top: 1px solid var(--border);
 }
 
-table {
+.table-scroll table {
   width: 100%;
-  min-width: 1120px;
+  min-width: 70rem;
   border-collapse: collapse;
 }
 
-th,
-td {
+.table-scroll th,
+.table-scroll td {
   border-bottom: 1px solid var(--border);
   padding: 10px 12px;
   text-align: left;
@@ -337,25 +336,36 @@ td {
   font-size: var(--font-md);
 }
 
-th {
+.table-scroll thead {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--surface);
+}
+
+.table-scroll thead th {
   color: var(--muted);
   font-size: var(--font-xs);
   text-transform: uppercase;
 }
 
-tr[aria-selected="true"] {
+.table-scroll th[scope="row"] {
+  font-weight: 400;
+}
+
+[data-selected="true"] {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+[data-selected="false"]:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .account-cell {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 260px;
+  min-width: 20rem;
 }
 
 .account-cell img {
@@ -364,34 +374,36 @@ tr[aria-selected="true"] {
   border-radius: var(--radius-md);
 }
 
-.account-cell strong,
-.account-cell small {
-  display: block;
-}
-
 .row-select {
   display: block;
   min-height: 24px;
+  min-width: 24px;
+  scroll-margin-block: 4px;
   border: 0;
-  padding: 0;
+  padding: 0 3px;
   background: transparent;
+  color: inherit;
   text-align: left;
   font-weight: 700;
 }
 
-.skip-link {
+.row-select[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.visually-hidden,
+.skip-link:not(:focus) {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link:focus {
-  position: static;
-  width: auto;
-  height: auto;
-  clip-path: none;
+  display: inline-block;
   padding: 8px;
   color: var(--accent-strong);
   background: var(--surface);
@@ -399,6 +411,8 @@ tr[aria-selected="true"] {
 }
 
 .account-cell small {
+  display: block;
+  padding-inline-start: 3px;
   color: var(--muted);
   font-size: var(--font-xs);
 }
@@ -498,7 +512,7 @@ tr[aria-selected="true"] {
 
 @media (max-width: 1180px) {
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .benchmark-panel {
@@ -529,10 +543,10 @@ tr[aria-selected="true"] {
   }
 
   .bar-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .table-scroll {
+  .table-scroll:not(.virtual-scroll) {
     max-height: 520px;
   }
 }
@@ -540,6 +554,17 @@ tr[aria-selected="true"] {
 @media (max-width: 600px) {
   .controls-panel,
   .kpi-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  :root[data-theme="dark"] {
+    --focus-ring: 3px solid Highlight;
+  }
+
+  .row-select {
+    border: 0;
   }
 }

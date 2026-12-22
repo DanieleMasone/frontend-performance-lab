@@ -2,8 +2,10 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 const e2eRowCount = process.env.E2E_ROW_COUNT ?? "1200";
 
-export async function openSection(page: Page, section = "") {
-  await page.goto(section ? `./${section}/?rows=${e2eRowCount}` : "./");
+export async function openSection(page: Page, section = "", rowCount = e2eRowCount) {
+  const path = section ? `./${section}/` : "./";
+  const dataset = section === "slow" || section === "optimized" ? `?rows=${rowCount}` : "";
+  await page.goto(path + dataset);
 }
 
 export async function metricValue(page: Page, label: string) {
